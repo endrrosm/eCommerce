@@ -1,0 +1,39 @@
+<div class="bg-primary text-white text-center py-5 mb-5 shadow-sm">
+  <div class="container">
+    <h1 class="display-4 fw-bold">Welcome to eCommerce</h1>
+    <p class="lead">Discover the best products at unbeatable prices.</p>
+    <button class="btn btn-light btn-lg mt-3 fw-bold text-primary px-4 rounded-pill shadow-sm">Shop Now</button>
+  </div>
+</div>
+
+<div class="container my-5">
+
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-5 gap-4">
+    <h2 class="mb-0 fw-bold">Featured Products</h2>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button *ngFor="let category of categories"
+              class="btn rounded-pill px-4 fw-medium transition-all"
+              [ngClass]="selectedCategory === category ? 'btn-primary shadow-sm' : 'btn-outline-secondary'"
+              (click)="selectCategory(category)">
+        {{ category }}
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-4" *ngIf="filteredProducts.length > 0">
+    <div class="col-12 col-md-6 col-lg-3" *ngFor="let product of filteredProducts">
+      <app-product-card [product]="product"></app-product-card>
+    </div>
+  </div>
+
+  <div class="text-center py-5 bg-light rounded-4 border" *ngIf="filteredProducts.length === 0">
+    <i class="bi bi-search text-muted mb-3 d-block" style="font-size: 3rem;"></i>
+    <h3 class="text-muted fw-bold">No products found</h3>
+    <p class="text-secondary mb-4">Try searching with different keywords or select a different category.</p>
+    <button class="btn btn-outline-primary px-4 rounded-pill" (click)="selectCategory('All')">
+      <i class="bi bi-arrow-counterclockwise me-1"></i> Clear Filters
+    </button>
+  </div>
+
+</div>

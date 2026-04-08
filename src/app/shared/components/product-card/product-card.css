@@ -1,0 +1,12 @@
+.btn i {
+  transition: transform 0.2s ease-in-out;
+}
+
+.btn:active i {
+  transform: scale(1.3);
+}
+
+.btn.bg-white:hover {
+  background-color: #f8f9fa !important;
+  transform: scale(1.05);
+}

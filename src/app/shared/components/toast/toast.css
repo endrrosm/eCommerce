@@ -1,0 +1,21 @@
+.toast-container {
+  z-index: 9999;
+}
+
+.custom-toast {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition: all 0.5s ease;
+}
+
+.custom-toast.active-toast {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0);
+}
+
+.toast-warning {
+  background-color: #ffc107;
+  color: #000;
+}

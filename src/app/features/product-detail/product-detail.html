@@ -1,0 +1,45 @@
+<div class="container my-5 py-4" *ngIf="product">
+  <div class="row align-items-center">
+
+    <div class="col-md-6 mb-4 mb-md-0">
+      <img [src]="product.imageUrl" [alt]="product.name"
+           class="img-fluid rounded-4 shadow"
+           style="width: 100%; object-fit: cover; max-height: 500px;">
+    </div>
+
+    <div class="col-md-6 ps-md-5">
+      <span class="badge text-bg-light border text-uppercase mb-3 px-3 py-2 text-muted">
+        {{ product.category }}
+      </span>
+
+      <h1 class="display-5 fw-bold mb-3">{{ product.name }}</h1>
+
+      <h2 class="text-primary fw-semibold mb-4">${{ product.price.toFixed(2) }}</h2>
+
+      <p class="lead text-muted mb-5" style="line-height: 1.8;">
+        {{ product.description }}
+      </p>
+
+      <div class="d-grid gap-3 d-sm-flex justify-content-sm-start">
+
+        <button class="btn btn-primary btn-lg px-5 py-3 shadow-sm fw-medium d-flex align-items-center justify-content-center gap-2"
+                (click)="cartService.addToCart(product)">
+          <i class="bi bi-cart-plus"></i> Add to Cart
+        </button>
+
+        <button class="btn btn-outline-danger btn-lg px-4 py-3 d-flex align-items-center justify-content-center gap-2"
+                (click)="wishlistService.toggleWishlist(product)">
+          <i class="bi" [ngClass]="wishlistService.isInWishlist(product.id) ? 'bi-heart-fill' : 'bi-heart'"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="container my-5 text-center py-5" *ngIf="!product">
+  <i class="bi bi-search mb-3 text-muted" style="font-size: 4rem;"></i>
+  <h2 class="fw-bold mb-3">Product Not Found</h2>
+  <p class="text-muted mb-4">The product you are looking for does not exist or has been removed.</p>
+  <button class="btn btn-primary px-4 py-2" routerLink="/">Return to Store</button>
+</div>

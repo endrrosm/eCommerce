@@ -1,0 +1,7 @@
+.dropdown-item i {
+  font-size: 0.9rem;
+}
+
+.dropdown-item:hover i {
+  filter: brightness(1.2);
+}

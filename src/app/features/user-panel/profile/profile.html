@@ -1,0 +1,62 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0">Profil Bilgilerim</h3>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="p-4 border border-light-subtle rounded-4 bg-light-subtle h-100">
+      <h5 class="fw-bold mb-4 text-primary"><i class="bi bi-person-lines-fill me-2"></i>Kişisel Bilgiler</h5>
+
+      <form (ngSubmit)="onUpdateProfile()">
+        <div class="row g-3">
+          <div class="col-md-12">
+            <label class="form-label small fw-bold text-muted">Ad Soyad</label>
+            <input type="text" class="form-control rounded-pill px-3" [(ngModel)]="userProfile.fullName" name="fullName">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted">E-posta</label>
+            <input type="email" class="form-control rounded-pill px-3" [(ngModel)]="userProfile.email" name="email">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted">Telefon</label>
+            <input type="text" class="form-control rounded-pill px-3" [(ngModel)]="userProfile.phone" name="phone">
+          </div>
+
+          <div class="col-12 mt-4">
+            <button type="submit" class="btn btn-primary px-5 rounded-pill fw-bold shadow-sm">
+              Değişiklikleri Kaydet
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="p-4 border border-light-subtle rounded-4 bg-white shadow-sm mb-3">
+      <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-mortarboard-fill me-2"></i>Eğitim Durumu</h5>
+      <ul class="list-unstyled mb-0">
+        <li class="mb-3">
+          <span class="d-block small text-muted">Lisans</span>
+          <span class="fw-semibold text-dark">{{ userProfile.university }}</span>
+        </li>
+        <li class="mb-3">
+          <span class="d-block small text-muted">Önlisans</span>
+          <span class="fw-semibold text-dark">{{ userProfile.associateDegree }}</span>
+        </li>
+        <li>
+          <span class="d-block small text-muted">Öğrenci No</span>
+          <span class="fw-semibold text-dark font-monospace">{{ userProfile.studentNumber }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="p-4 border border-light-subtle rounded-4 bg-white shadow-sm">
+      <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-shield-lock-fill me-2"></i>Güvenlik</h5>
+      <p class="small text-muted mb-3">Hesap güvenliğinizi korumak için periyodik olarak şifrenizi güncelleyin.</p>
+      <button class="btn btn-outline-secondary btn-sm rounded-pill w-100 fw-bold">Şifre Değiştir</button>
+    </div>
+  </div>
+</div>

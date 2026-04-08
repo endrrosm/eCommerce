@@ -1,0 +1,13 @@
+<div class="container my-5">
+  <h2 class="fw-bold mb-4">My Wishlist ❤️</h2>
+
+  <div class="row g-4" *ngIf="items.length > 0">
+    <div class="col-md-3" *ngFor="let product of items">
+      <app-product-card [product]="product"></app-product-card>
+    </div>
+  </div>
+
+  <div class="text-center py-5" *ngIf="items.length === 0">
+    <h3 class="text-muted">Wishlist is empty!</h3>
+  </div>
+</div>
