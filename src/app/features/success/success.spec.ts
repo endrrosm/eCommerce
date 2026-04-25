@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Success } from './success';
+import { SuccessComponent } from './success';
 
 describe('Success', () => {
-  let component: Success;
-  let fixture: ComponentFixture<Success>;
+  let component: SuccessComponent;
+  let fixture: ComponentFixture<SuccessComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Success]
+      imports: [SuccessComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(Success);
+    fixture = TestBed.createComponent(SuccessComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

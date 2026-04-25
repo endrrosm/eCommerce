@@ -1,0 +1,61 @@
+.orders-container {
+  max-width: 1000px;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.hover-bg-light:hover {
+  background-color: #f8f9fa !important;
+}
+
+.transition-all {
+  transition: all 0.2s ease-in-out;
+}
+
+.transition-transform {
+  transition: transform 0.3s ease-in-out;
+  display: inline-block;
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+.order-card {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid transparent !important;
+}
+
+.order-card.border-primary {
+  border-color: #0d6efd !important; /* Bootstrap primary color */
+  box-shadow: 0 .5rem 1rem rgba(13, 110, 253, .15) !important;
+}
+
+.object-fit-cover {
+  object-fit: cover;
+}
+
+/* Tıklanabilir Ürün Satırı Efektleri */
+.item-row-hover {
+  transition: all 0.2s ease-in-out;
+  border: 1px solid transparent;
+}
+
+.item-row-hover:hover {
+  background-color: #f8faff !important;
+  border-color: #e2e8f0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+.product-link-title {
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.item-row-hover:hover .product-link-title {
+  color: #2563eb !important; 
+  text-decoration: underline;
+}

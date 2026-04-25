@@ -23,12 +23,11 @@ export const routes: Routes = [
   {
     path: 'user',
     component: UserPanelComponent,
-    canActivate: [AuthGuard], // Sadece giriş yapanlar girebilir
+    canActivate: [AuthGuard],
     children: [
       { path: 'profile', component: ProfileComponent },
       { path: 'orders', component: OrdersComponent },
       { path: 'addresses', component: AddressesComponent },
-      // Sadece /user yazılırsa otomatik olarak profile sayfasına yönlendir
       { path: '', redirectTo: 'profile', pathMatch: 'full' }
     ]
   }

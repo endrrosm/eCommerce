@@ -1,53 +1,97 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MOCK_PRODUCTS } from '../../../core/data/mock-products';
-
-export interface Order {
-  id: string;
-  date: Date;
-  total: number;
-  status: 'Pending' | 'Shipped' | 'Delivered' | 'Cancelled';
-  items: any[];
-}
+import { RouterModule } from '@angular/router'; // routerLink için eklendi
+import { OrderService, Order } from '../../../core/services/order-service';
+import { AuthService } from '../../../core/services/auth';
 
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule], // RouterModule eklendi
   templateUrl: './orders.html',
   styleUrls: ['./orders.css']
 })
 export class OrdersComponent implements OnInit {
   orders: Order[] = [];
+  isLoading: boolean = true;
+  expandedOrderId: number | null = null;
+
+  constructor(
+    private orderService: OrderService,
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
-    // Mock verilerle sahte siparişler oluşturalım
-    this.orders = [
-      {
-        id: 'ORD-2026-001',
-        date: new Date('2026-03-15'),
-        total: 149.98,
-        status: 'Delivered',
-        items: [MOCK_PRODUCTS[0], MOCK_PRODUCTS[4]] // Kulaklık ve Su Şişesi
-      },
-      {
-        id: 'ORD-2026-005',
-        date: new Date('2026-04-02'),
-        total: 89.90,
-        status: 'Shipped',
-        items: [MOCK_PRODUCTS[3]] // Klavye
+    this.authService.currentUser$.subscribe(user => {
+      const currentUserId = user?.user_id || user?.id || 30738;
+
+      if (currentUserId) {
+        this.loadMyOrders(currentUserId);
+      } else {
+        this.isLoading = false;
+        this.cdr.detectChanges();
       }
-    ];
+    });
   }
 
-  // Duruma göre renk veren yardımcı fonksiyon
-  getStatusClass(status: string) {
-    switch (status) {
-      case 'Delivered': return 'bg-success-subtle text-success border-success-subtle';
-      case 'Shipped': return 'bg-info-subtle text-info border-info-subtle';
-      case 'Pending': return 'bg-warning-subtle text-warning border-warning-subtle';
-      case 'Cancelled': return 'bg-danger-subtle text-danger border-danger-subtle';
-      default: return 'bg-secondary-subtle text-secondary';
+  loadMyOrders(userId: number) {
+    this.orderService.getUserOrders(userId).subscribe({
+      next: (data) => {
+        // Gelen veriyi diziye çevir
+        let orderList = Array.isArray(data) ? data : [data];
+
+        // YENİ EKLENEN KISIM: Tarihe göre yeniden eskiye (Desc) sıralama
+        this.orders = orderList.sort((a, b) => {
+          // Eğer tarih boş gelirse diye "0" (1970 yılı) yedeği ekliyoruz
+          const dateA = new Date(a.createdAt || 0).getTime();
+          const dateB = new Date(b.createdAt || 0).getTime();
+
+          return dateB - dateA; // B'den A'yı çıkarmak = Yeniden Eskiye sıralar
+        });
+
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error("Siparişler çekilirken hata oluştu!", err);
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  toggleOrder(orderId: number) {
+    if (this.expandedOrderId === orderId) {
+      this.expandedOrderId = null;
+    } else {
+      this.expandedOrderId = orderId;
     }
+    this.cdr.detectChanges();
+  }
+
+  getSafeCurrency(currency?: string): string {
+    return currency ? currency : 'USD';
+  }
+
+  getStatusClass(status: string | undefined) {
+    if (!status) return 'badge bg-secondary-subtle text-secondary';
+    switch (status.toUpperCase()) {
+      case 'DELIVERED': return 'badge bg-success-subtle text-success border border-success-subtle';
+      case 'SHIPPED': return 'badge bg-info-subtle text-info border border-info-subtle';
+      case 'PENDING': return 'badge bg-warning-subtle text-warning border border-warning-subtle';
+      case 'CANCELLED': return 'badge bg-danger-subtle text-danger border border-danger-subtle';
+      default: return 'badge bg-secondary-subtle text-secondary';
+    }
+  }
+
+  trackOrder(orderNumber: string | undefined) {
+    if (!orderNumber) return;
+    alert(`Tracking shipment for order ${orderNumber}...`);
+  }
+
+  downloadInvoice(orderNumber: string | undefined) {
+    if (!orderNumber) return;
+    console.log(`Downloading invoice for: ${orderNumber}`);
   }
 }

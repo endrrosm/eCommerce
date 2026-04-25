@@ -1,20 +1,35 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { OrdersComponent } from './orders';
+import { OrderService} from '../../../core/services/order-service';
+import { AuthService } from '../../../core/services/auth';
+import { of } from 'rxjs';
 
-import { Orders } from './orders';
-
-describe('Orders', () => {
-  let component: Orders;
-  let fixture: ComponentFixture<Orders>;
+describe('OrdersComponent', () => {
+  let component: OrdersComponent;
+  let fixture: ComponentFixture<OrdersComponent>;
+  let mockOrderService: any;
+  let mockAuthService: any;
 
   beforeEach(async () => {
+    mockOrderService = jasmine.createSpyObj('OrderService', ['getUserOrders']);
+    mockOrderService.getUserOrders.and.returnValue(of([]));
+
+    mockAuthService = {
+      currentUser$: of({ user_id: 1, first_name: 'TestUser' })
+    };
+
     await TestBed.configureTestingModule({
-      imports: [Orders]
+      imports: [OrdersComponent],
+      providers: [
+        { provide: OrderService, useValue: mockOrderService },
+        { provide: AuthService, useValue: mockAuthService }
+      ]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(Orders);
+    fixture = TestBed.createComponent(OrdersComponent);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it('should create', () => {

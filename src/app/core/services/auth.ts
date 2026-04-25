@@ -1,10 +1,13 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
+
   private getSavedUser() {
     const user = localStorage.getItem('user');
     return user ? JSON.parse(user) : null;
@@ -13,17 +16,18 @@ export class AuthService {
   private currentUser = new BehaviorSubject<any>(this.getSavedUser());
   currentUser$ = this.currentUser.asObservable();
 
-  constructor() { }
+  constructor(private http: HttpClient) { }
 
-  login(email: string) {
-    const user = {
-      id: 1,
-      email: email,
-      name: email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1)
-    };
+  login(email: string, password: string): Observable<any> {
+    const loginData = { email, password };
 
-    localStorage.setItem('user', JSON.stringify(user));
-    this.currentUser.next(user);
+    return this.http.post<any>('http://localhost:8080/api/auth/login', loginData).pipe(
+      tap(response => {
+        this.currentUser.next(response);
+
+        localStorage.setItem('user', JSON.stringify(response));
+      })
+    );
   }
 
   logout() {

@@ -14,6 +14,7 @@ import { NotificationService } from '../../core/services/notification';
 })
 export class LoginComponent implements OnInit {
   loginForm!: FormGroup;
+  isLoading: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -31,11 +32,33 @@ export class LoginComponent implements OnInit {
 
   onSubmit() {
     if (this.loginForm.valid) {
-      const email = this.loginForm.value.email;
-      this.authService.login(email);
+      this.isLoading = true;
 
-      this.notificationService.showToast('Successfully logged in!', 'success');
-      this.router.navigate(['/']);
+      const email = this.loginForm.value.email;
+      const password = this.loginForm.value.password;
+
+      this.authService.login(email, password).subscribe({
+        next: (response) => {
+          this.isLoading = false;
+          this.notificationService.showToast('Successfully logged in!', 'success');
+
+          const role = response.role_type ? response.role_type.toLowerCase() : '';
+
+          if (role === 'admin') {
+            this.router.navigate(['/admin/dashboard']);
+          } else if (role === 'corporate') {
+            this.router.navigate(['/corporate/profile']);
+          } else {
+            this.router.navigate(['/']);
+          }
+        },
+        error: (err) => {
+          this.isLoading = false;
+          console.error('Login Error:', err);
+          this.notificationService.showToast('Invalid email or password.', 'danger');
+        }
+      });
+
     } else {
       this.loginForm.markAllAsTouched();
       this.notificationService.showToast('Please check your login details.', 'danger');

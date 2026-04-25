@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { UserPanel } from './user-panel';
+import { UserPanelComponent } from './user-panel';
 
 describe('UserPanel', () => {
-  let component: UserPanel;
-  let fixture: ComponentFixture<UserPanel>;
+  let component: UserPanelComponent;
+  let fixture: ComponentFixture<UserPanelComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UserPanel]
+      imports: [UserPanelComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(UserPanel);
+    fixture = TestBed.createComponent(UserPanelComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

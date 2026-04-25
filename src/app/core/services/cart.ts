@@ -78,4 +78,8 @@ export class CartService {
   getTotalCount(): number {
     return this.cartItems.value.reduce((total, item) => total + item.quantity, 0);
   }
+
+  getItems(): any[] {
+    return this.cartItems.value;
+  }
 }

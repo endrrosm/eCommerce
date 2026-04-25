@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 
 @Component({
   selector: 'app-success',
@@ -9,6 +9,18 @@ import { RouterModule } from '@angular/router';
   templateUrl: './success.html',
   styleUrls: ['./success.css']
 })
-export class SuccessComponent {
-  orderNumber: string = Math.floor(100000 + Math.random() * 900000).toString();
+export class SuccessComponent implements OnInit {
+  orderNumber: string = '';
+
+  constructor(private router: Router) {
+    const navigation = this.router.getCurrentNavigation();
+
+    this.orderNumber = navigation?.extras?.state?.['orderNumber'] || 'N/A';
+  }
+
+  ngOnInit() {
+    if (this.orderNumber === 'N/A') {
+      console.warn('Order ID not found in router state!');
+    }
+  }
 }

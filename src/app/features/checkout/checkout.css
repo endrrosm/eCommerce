@@ -1,0 +1,69 @@
+.checkout-container {
+  max-width: 1100px;
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* Kartları ve Form Elemanlarını Yumuşatma */
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control-lg {
+  font-size: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+}
+
+.form-control-lg:focus {
+  background-color: #fff;
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+
+/* Input Group ikonlarını giriş alanıyla birleşik gösterme */
+.input-group-text {
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.input-group .form-control {
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+/* İnce Çizgiler ve Renkler */
+.border-top-2 {
+  border-top: 2px solid #f1f2f4 !important;
+}
+
+.text-primary {
+  color: #4f46e5 !important; /* Premium İndigo Rengi */
+}
+
+.btn-primary {
+  background-color: #4f46e5;
+  border-color: #4f46e5;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #4338ca;
+  border-color: #4338ca;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px rgba(79, 70, 229, 0.3) !important;
+}
+
+.btn-primary:disabled {
+  background-color: #a5b4fc;
+  border-color: #a5b4fc;
+}
+
+/* List group ince ayarları */
+.list-group-item {
+  border-color: #f1f2f4;
+}
+
+/* Etiketleri modernleştirme */
+label {
+  letter-spacing: 0.5px;
+}

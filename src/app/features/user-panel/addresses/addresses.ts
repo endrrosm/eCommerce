@@ -49,4 +49,12 @@ export class AddressesComponent {
   editAddress(id: number) {
     alert(`Düzenleme formu açılacak. Adres ID: ${id}`);
   }
+
+  // YENİ: Seçilen adresi ana teslimat adresi yapar
+  makeDefault(id: number) {
+    this.addresses = this.addresses.map(addr => ({
+      ...addr,
+      isDefault: addr.id === id // Tıklananı true, diğerlerini false yapar
+    }));
+  }
 }

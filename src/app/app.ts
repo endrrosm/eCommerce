@@ -12,4 +12,10 @@ import { ToastComponent } from './shared/components/toast/toast';
 })
 export class App {
   protected readonly title = signal('eCommerce');
+
+  constructor() {
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+  }
 }

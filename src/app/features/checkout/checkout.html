@@ -1,67 +1,123 @@
-<div class="container my-5">
-  <div class="row justify-content-center">
+<div class="checkout-container container py-5">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold">Secure Checkout</h2>
+    <p class="text-muted">Please complete your shipping and payment details below.</p>
+  </div>
+
+  <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()" class="row g-5">
+
     <div class="col-lg-8">
 
-      <div class="card shadow-sm border-0">
-        <div class="card-header bg-primary text-white p-4">
-          <h3 class="mb-0">Secure Checkout</h3>
-        </div>
-
+      <div class="card border-0 shadow-sm mb-4 rounded-4">
         <div class="card-body p-4 p-md-5">
-          <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()">
+          <h4 class="card-title mb-4 fw-bold">
+            <i class="bi bi-box-seam me-2 text-primary"></i>Shipping Details
+          </h4>
 
-            <h5 class="mb-3 border-bottom pb-2">Shipping Information</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label text-muted small fw-bold text-uppercase">Full Name</label>
+              <input type="text" class="form-control form-control-lg" formControlName="fullName"
+                     [ngClass]="{'is-invalid': checkoutForm.get('fullName')?.invalid && checkoutForm.get('fullName')?.touched}"
+                     placeholder="John Doe">
+              <div class="invalid-feedback">Please enter a valid full name (min 3 chars).</div>
+            </div>
 
-            <div class="row g-3 mb-4">
-              <div class="col-md-6">
-                <label class="form-label">Full Name</label>
-                <input type="text" class="form-control" formControlName="fullName"
-                       [class.is-invalid]="checkoutForm.get('fullName')?.invalid && checkoutForm.get('fullName')?.touched">
-                <div class="invalid-feedback">Please enter your full name (min 3 chars).</div>
-              </div>
+            <div class="col-md-6">
+              <label class="form-label text-muted small fw-bold text-uppercase">Email Address</label>
+              <input type="email" class="form-control form-control-lg" formControlName="email"
+                     [ngClass]="{'is-invalid': checkoutForm.get('email')?.invalid && checkoutForm.get('email')?.touched}"
+                     placeholder="john@example.com">
+              <div class="invalid-feedback">Please enter a valid email.</div>
+            </div>
 
-              <div class="col-md-6">
-                <label class="form-label">Email Address</label>
-                <input type="email" class="form-control" formControlName="email"
-                       [class.is-invalid]="checkoutForm.get('email')?.invalid && checkoutForm.get('email')?.touched">
-                <div class="invalid-feedback">Please enter a valid email.</div>
-              </div>
+            <div class="col-md-4">
+              <label class="form-label text-muted small fw-bold text-uppercase">City</label>
+              <input type="text" class="form-control form-control-lg" formControlName="city"
+                     [ngClass]="{'is-invalid': checkoutForm.get('city')?.invalid && checkoutForm.get('city')?.touched}"
+                     placeholder="New York">
+              <div class="invalid-feedback">City is required.</div>
+            </div>
 
-              <div class="col-12">
-                <label class="form-label">Full Address</label>
-                <textarea class="form-control" rows="3" formControlName="address"
-                          [class.is-invalid]="checkoutForm.get('address')?.invalid && checkoutForm.get('address')?.touched"></textarea>
-                <div class="invalid-feedback">Address is required (min 10 chars).</div>
+            <div class="col-md-8">
+              <label class="form-label text-muted small fw-bold text-uppercase">Full Address</label>
+              <input type="text" class="form-control form-control-lg" formControlName="address"
+                     [ngClass]="{'is-invalid': checkoutForm.get('address')?.invalid && checkoutForm.get('address')?.touched}"
+                     placeholder="123 Main St, Apt 4B">
+              <div class="invalid-feedback">Please provide a detailed address (min 10 chars).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4 p-md-5">
+          <h4 class="card-title mb-4 fw-bold">
+            <i class="bi bi-credit-card me-2 text-primary"></i>Payment Method
+          </h4>
+
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label text-muted small fw-bold text-uppercase">Card Number</label>
+              <div class="input-group has-validation">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-credit-card-2-front text-secondary"></i></span>
+                <input type="text" class="form-control form-control-lg border-start-0 ps-0" formControlName="cardNumber"
+                       [ngClass]="{'is-invalid': checkoutForm.get('cardNumber')?.invalid && checkoutForm.get('cardNumber')?.touched}"
+                       placeholder="1234567890123456" maxlength="16">
+                <div class="invalid-feedback">Please enter a valid 16-digit card number.</div>
               </div>
             </div>
 
-            <h5 class="mb-3 border-bottom pb-2">Payment Details</h5>
-
-            <div class="row g-3 mb-4">
-              <div class="col-md-8">
-                <label class="form-label">Credit Card Number</label>
-                <input type="text" class="form-control" placeholder="1234567890123456" formControlName="cardNumber"
-                       [class.is-invalid]="checkoutForm.get('cardNumber')?.invalid && checkoutForm.get('cardNumber')?.touched" maxlength="16">
-                <div class="invalid-feedback">Must be exactly 16 digits.</div>
-              </div>
-
-              <div class="col-md-4">
-                <label class="form-label">CVV</label>
-                <input type="text" class="form-control" placeholder="123" formControlName="cvv"
-                       [class.is-invalid]="checkoutForm.get('cvv')?.invalid && checkoutForm.get('cvv')?.touched" maxlength="3">
-                <div class="invalid-feedback">Must be 3 digits.</div>
+            <div class="col-md-4">
+              <label class="form-label text-muted small fw-bold text-uppercase">CVV</label>
+              <div class="input-group has-validation">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-shield-lock text-secondary"></i></span>
+                <input type="text" class="form-control form-control-lg border-start-0 ps-0" formControlName="cvv"
+                       [ngClass]="{'is-invalid': checkoutForm.get('cvv')?.invalid && checkoutForm.get('cvv')?.touched}"
+                       placeholder="123" maxlength="3">
+                <div class="invalid-feedback">Invalid CVV (3 digits).</div>
               </div>
             </div>
-
-            <div class="d-grid gap-2 d-md-flex justify-content-md-end align-items-center mt-5">
-              <span class="fs-4 fw-bold me-md-4">Total: <span class="text-primary">${{ totalPrice }}</span></span>
-              <button type="submit" class="btn btn-success btn-lg px-5">Place Order</button>
-            </div>
-
-          </form>
+          </div>
         </div>
       </div>
 
     </div>
-  </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 position-sticky" style="top: 2rem;">
+        <div class="card-body p-4">
+          <h4 class="card-title mb-4 fw-bold">Order Summary</h4>
+
+          <ul class="list-group list-group-flush mb-4">
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+              <span class="text-muted">Subtotal</span>
+              <span class="fw-medium">{{ totalPrice | currency:'USD' }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+              <span class="text-muted">Shipping</span>
+              <span class="text-success fw-medium">Free</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent border-top-2 pt-3 mt-2">
+              <span class="fw-bold fs-5">Total</span>
+              <span class="fw-bold fs-4 text-primary">{{ totalPrice | currency:'USD' }}</span>
+            </li>
+          </ul>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg rounded-pill py-3 fw-bold shadow-sm"
+                    [disabled]="checkoutForm.invalid || isSubmitting">
+
+              <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              {{ isSubmitting ? 'Processing Order...' : 'Place Order' }}
+            </button>
+            <p class="text-center text-muted small mt-3 mb-0">
+              <i class="bi bi-lock-fill me-1"></i> Payments are secure and encrypted.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </form>
 </div>
