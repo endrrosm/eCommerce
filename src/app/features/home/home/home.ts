@@ -1,8 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProductCard } from '../../../shared/components/product-card/product-card';
 import { SearchService } from '../../../core/services/search';
-import { MOCK_PRODUCTS } from '../../../core/data/mock-products';
+import {
+  ProductListResponse,
+  ProductCategoryOption,
+  ProductService,
+  StoreProduct,
+} from '../../../core/services/products';
 
 @Component({
   selector: 'app-home',
@@ -12,46 +17,138 @@ import { MOCK_PRODUCTS } from '../../../core/data/mock-products';
   styleUrls: ['./home.css']
 })
 export class HomeComponent implements OnInit {
-  products = MOCK_PRODUCTS;
-  filteredProducts: any[] = [];
+  filteredProducts: StoreProduct[] = [];
+  categories: ProductCategoryOption[] = [];
+  rootCategories: ProductCategoryOption[] = [];
+  childCategories: ProductCategoryOption[] = [];
+  activeCategoryPath: ProductCategoryOption[] = [];
+  selectedCategoryId: number | null = null;
+  currentSearchTerm = '';
+  isLoading = false;
+  readonly pageSize = 20;
+  currentPage = 0;
+  totalPages = 0;
+  totalElements = 0;
 
-  categories: string[] = ['All'];
-  selectedCategory: string = 'All';
-
-  currentSearchTerm: string = '';
-
-  constructor(private searchService: SearchService) {}
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private searchService: SearchService,
+    private productService: ProductService,
+  ) {}
 
   ngOnInit() {
-    const uniqueCategories = [...new Set(this.products.map(p => p.category))];
-    this.categories = ['All', ...uniqueCategories];
+    this.productService.getCategoryOptions().subscribe((categories) => {
+      this.categories = categories;
+      this.rootCategories = categories.filter((category) => category.parentId === null);
+      this.syncVisibleChildren();
+      this.cdr.detectChanges();
+    });
 
-    this.filteredProducts = this.products;
-
-    this.searchService.searchTerm$.subscribe(term => {
+    this.searchService.searchTerm$.subscribe((term) => {
       this.currentSearchTerm = term || '';
-      this.applyFilters();
+      this.currentPage = 0;
+      this.loadProducts();
     });
   }
 
-  selectCategory(category: string) {
-    this.selectedCategory = category;
-    this.applyFilters();
+  selectCategory(categoryId: number | null) {
+    this.selectedCategoryId = categoryId;
+    this.activeCategoryPath = this.buildCategoryPath(categoryId);
+    this.syncVisibleChildren();
+    this.currentPage = 0;
+    this.loadProducts();
   }
 
-  private applyFilters() {
-    let result = this.products;
+  clearCategorySelection() {
+    this.selectedCategoryId = null;
+    this.activeCategoryPath = [];
+    this.childCategories = [];
+    this.currentPage = 0;
+    this.loadProducts();
+  }
 
-    if (this.selectedCategory !== 'All') {
-      result = result.filter(p => p.category === this.selectedCategory);
+  get hasCategorySelection(): boolean {
+    return this.selectedCategoryId != null;
+  }
+
+  get selectedCategoryName(): string {
+    return this.activeCategoryPath[this.activeCategoryPath.length - 1]?.name ?? 'All';
+  }
+
+  goToPage(page: number) {
+    if (page < 0 || page >= this.totalPages || page === this.currentPage) {
+      return;
     }
 
-    if (this.currentSearchTerm.trim() !== '') {
-      result = result.filter(p =>
-        p.name.toLowerCase().includes(this.currentSearchTerm.toLowerCase())
-      );
+    this.currentPage = page;
+    this.loadProducts();
+  }
+
+  get pageNumbers(): number[] {
+    if (this.totalPages <= 0) {
+      return [];
     }
 
-    this.filteredProducts = result;
+    const maxVisiblePages = 5;
+    const start = Math.max(0, this.currentPage - Math.floor(maxVisiblePages / 2));
+    const end = Math.min(this.totalPages, start + maxVisiblePages);
+    const adjustedStart = Math.max(0, end - maxVisiblePages);
+
+    return Array.from({ length: end - adjustedStart }, (_, index) => adjustedStart + index);
+  }
+
+  private loadProducts() {
+    this.isLoading = true;
+    this.productService
+      .getProducts({
+        categoryId: this.selectedCategoryId,
+        searchTerm: this.currentSearchTerm,
+        page: this.currentPage,
+        size: this.pageSize,
+      })
+      .subscribe({
+        next: (response: ProductListResponse) => {
+          this.filteredProducts = response.products;
+          this.currentPage = response.page;
+          this.totalPages = response.totalPages;
+          this.totalElements = response.totalElements;
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.filteredProducts = [];
+          this.totalPages = 0;
+          this.totalElements = 0;
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        },
+      });
+  }
+
+  private syncVisibleChildren() {
+    const currentCategoryId = this.selectedCategoryId;
+    if (currentCategoryId == null) {
+      this.childCategories = [];
+      return;
+    }
+
+    this.childCategories = this.categories.filter((category) => category.parentId === currentCategoryId);
+  }
+
+  private buildCategoryPath(categoryId: number | null): ProductCategoryOption[] {
+    if (categoryId == null) {
+      return [];
+    }
+
+    const byId = new Map(this.categories.map((category) => [category.id, category]));
+    const path: ProductCategoryOption[] = [];
+    let current = byId.get(categoryId);
+
+    while (current) {
+      path.unshift(current);
+      current = current.parentId != null ? byId.get(current.parentId) : undefined;
+    }
+
+    return path;
   }
 }

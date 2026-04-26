@@ -32,10 +32,17 @@ export class LoginComponent implements OnInit {
   onSubmit() {
     if (this.loginForm.valid) {
       const email = this.loginForm.value.email;
-      this.authService.login(email);
+      const password = this.loginForm.value.password;
 
-      this.notificationService.showToast('Successfully logged in!', 'success');
-      this.router.navigate(['/']);
+      this.authService.login(email, password).subscribe({
+        next: (user) => {
+          this.notificationService.showToast('Successfully logged in!', 'success');
+          this.router.navigate([this.authService.isCorporateUser(user) ? '/corporate' : '/']);
+        },
+        error: () => {
+          this.notificationService.showToast('Invalid email or password.', 'danger');
+        }
+      });
     } else {
       this.loginForm.markAllAsTouched();
       this.notificationService.showToast('Please check your login details.', 'danger');

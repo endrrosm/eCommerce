@@ -15,9 +15,22 @@
       {{ product.name }}
     </h5>
 
+    <div class="d-flex align-items-center gap-2 mb-2 text-warning" *ngIf="product.reviewCount > 0; else unratedProduct">
+      <div class="d-flex align-items-center gap-1">
+        <i class="bi"
+           *ngFor="let star of [1, 2, 3, 4, 5]"
+           [ngClass]="star <= roundedRating ? 'bi-star-fill' : 'bi-star'"></i>
+      </div>
+      <span class="product-rating-value text-dark">{{ product.averageRating.toFixed(1) }}</span>
+    </div>
+
+    <ng-template #unratedProduct>
+      <p class="text-muted small mb-2">No ratings yet</p>
+    </ng-template>
+
     <p class="card-text text-primary fw-semibold mb-3">${{ product.price.toFixed(2) }}</p>
 
-    <div class="mt-auto d-flex gap-2">
+    <div class="mt-auto d-flex gap-2" *ngIf="!isCorporateUser; else corporateProductAction">
       <button class="btn btn-primary flex-grow-1 d-flex align-items-center justify-content-center gap-1"
               (click)="cartService.addToCart(product)">
         <i class="bi bi-cart-plus"></i> Add
@@ -28,6 +41,12 @@
         <i class="bi" [ngClass]="wishlistService.isInWishlist(product.id) ? 'bi-heart-fill' : 'bi-heart'"></i>
       </button>
     </div>
+
+    <ng-template #corporateProductAction>
+      <a class="btn btn-outline-dark w-100 mt-auto" [routerLink]="['/product', product.id]">
+        View Details
+      </a>
+    </ng-template>
 
   </div>
 </div>

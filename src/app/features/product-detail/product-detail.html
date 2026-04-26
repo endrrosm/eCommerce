@@ -14,13 +14,27 @@
 
       <h1 class="display-5 fw-bold mb-3">{{ product.name }}</h1>
 
+      <div class="d-flex flex-wrap align-items-center gap-3 mb-4" *ngIf="product.reviewCount > 0; else noProductRatings">
+        <div class="d-flex align-items-center gap-1 text-warning">
+          <i class="bi"
+             *ngFor="let star of [1, 2, 3, 4, 5]"
+             [ngClass]="star <= roundedAverageRating ? 'bi-star-fill' : 'bi-star'"></i>
+        </div>
+        <div class="text-dark fw-semibold">{{ product.averageRating.toFixed(1) }}</div>
+        <div class="text-muted">{{ product.reviewCount }} ratings</div>
+      </div>
+
+      <ng-template #noProductRatings>
+        <p class="text-muted mb-4">No ratings yet</p>
+      </ng-template>
+
       <h2 class="text-primary fw-semibold mb-4">${{ product.price.toFixed(2) }}</h2>
 
       <p class="lead text-muted mb-5" style="line-height: 1.8;">
         {{ product.description }}
       </p>
 
-      <div class="d-grid gap-3 d-sm-flex justify-content-sm-start">
+      <div class="d-grid gap-3 d-sm-flex justify-content-sm-start" *ngIf="!isCorporateUser; else corporateInfo">
 
         <button class="btn btn-primary btn-lg px-5 py-3 shadow-sm fw-medium d-flex align-items-center justify-content-center gap-2"
                 (click)="cartService.addToCart(product)">
@@ -32,9 +46,50 @@
           <i class="bi" [ngClass]="wishlistService.isInWishlist(product.id) ? 'bi-heart-fill' : 'bi-heart'"></i>
         </button>
       </div>
+      <ng-template #corporateInfo>
+        <div class="alert alert-dark border-0 rounded-4 px-4 py-3 mb-0">
+          Corporate accounts can review catalog details here, but shopping and payment actions are disabled.
+        </div>
+      </ng-template>
     </div>
 
   </div>
+
+  <section class="mt-5 pt-4 border-top">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3 class="fw-bold mb-1">Customer Reviews</h3>
+        <p class="text-muted mb-0">Comments and star ratings from shoppers.</p>
+      </div>
+      <span class="badge text-bg-light border px-3 py-2">{{ reviews.length }} reviews</span>
+    </div>
+
+    <div class="d-flex flex-column gap-3" *ngIf="reviews.length > 0; else emptyReviews">
+      <article class="review-card rounded-4 border p-4 bg-white shadow-sm"
+               *ngFor="let review of reviews; trackBy: trackByReviewId">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+          <div>
+            <h4 class="h6 fw-bold mb-1">{{ review.reviewerName }}</h4>
+            <div class="d-flex align-items-center gap-1 text-warning">
+              <i class="bi"
+                 *ngFor="let star of [1, 2, 3, 4, 5]"
+                 [ngClass]="star <= review.starRating ? 'bi-star-fill' : 'bi-star'"></i>
+              <span class="text-dark small fw-semibold ms-2">{{ review.starRating }}/5</span>
+            </div>
+          </div>
+          <span class="text-muted small">{{ review.createdAt | date: 'mediumDate' }}</span>
+        </div>
+
+        <p class="text-muted mb-0">{{ review.comment }}</p>
+      </article>
+    </div>
+
+    <ng-template #emptyReviews>
+      <div class="rounded-4 border bg-light p-4 text-center text-muted">
+        No comments yet for this product.
+      </div>
+    </ng-template>
+  </section>
 </div>
 
 <div class="container my-5 text-center py-5" *ngIf="!product">

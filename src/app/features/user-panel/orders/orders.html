@@ -1,14 +1,12 @@
-<h3 class="fw-bold mb-4">Siparişlerim</h3>
+<h3 class="fw-bold mb-4">Siparislerim</h3>
 
 <div *ngIf="orders.length > 0; else noOrders">
   <div class="d-flex flex-column gap-3">
-
     <div *ngFor="let order of orders" class="card border border-light-subtle shadow-sm rounded-4 overflow-hidden">
-
       <div class="card-header bg-light border-bottom-0 p-3 p-md-4">
         <div class="row align-items-center g-3">
           <div class="col-6 col-md-3">
-            <label class="text-muted small text-uppercase fw-bold d-block">Sipariş No</label>
+            <label class="text-muted small text-uppercase fw-bold d-block">Siparis No</label>
             <span class="fw-bold text-dark">#{{ order.id }}</span>
           </div>
           <div class="col-6 col-md-3">
@@ -21,7 +19,7 @@
           </div>
           <div class="col-6 col-md-3 text-md-end">
             <span class="badge border py-2 px-3 rounded-pill" [ngClass]="getStatusClass(order.status)">
-              {{ order.status === 'Delivered' ? 'Teslim Edildi' : 'Yolda' }}
+              {{ getStatusLabel(order.status) }}
             </span>
           </div>
         </div>
@@ -35,7 +33,7 @@
                    class="rounded-3 border me-3" style="width: 50px; height: 50px; object-fit: cover;">
               <div>
                 <h6 class="mb-0 fw-semibold">{{ item.name }}</h6>
-                <small class="text-muted">{{ item.category }}</small>
+                <small class="text-muted">{{ item.subtitle }}</small>
               </div>
             </div>
             <div class="text-end">
@@ -47,11 +45,10 @@
         <hr class="my-4 text-light-emphasis">
 
         <div class="d-flex justify-content-end gap-2">
-          <button class="btn btn-sm btn-outline-primary px-3 rounded-pill">Sipariş Detayı</button>
-          <button class="btn btn-sm btn-primary px-3 rounded-pill" *ngIf="order.status === 'Delivered'">Tekrar Satın Al</button>
+          <button class="btn btn-sm btn-outline-primary px-3 rounded-pill">Siparis Detayi</button>
+          <button class="btn btn-sm btn-primary px-3 rounded-pill" *ngIf="order.status === 'DELIVERED'">Tekrar Satin Al</button>
         </div>
       </div>
-
     </div>
   </div>
 </div>
@@ -59,8 +56,8 @@
 <ng-template #noOrders>
   <div class="text-center py-5">
     <i class="bi bi-bag-x text-muted mb-3 d-block" style="font-size: 4rem;"></i>
-    <h4 class="fw-bold text-muted">Henüz bir siparişiniz yok</h4>
-    <p class="text-secondary mb-4">Harika ürünlerimizi keşfetmek için alışverişe başlayın!</p>
-    <button class="btn btn-primary px-4 rounded-pill" routerLink="/">Alışverişe Başla</button>
+    <h4 class="fw-bold text-muted">Henuz bir siparisiniz yok</h4>
+    <p class="text-secondary mb-4">Harika urunlerimizi kesfetmek icin alisverise baslayin!</p>
+    <button class="btn btn-primary px-4 rounded-pill" routerLink="/">Alisverise Basla</button>
   </div>
 </ng-template>

@@ -3,60 +3,68 @@
 </div>
 
 <div class="row g-4">
-  <div class="col-lg-7">
-    <div class="p-4 border border-light-subtle rounded-4 bg-light-subtle h-100">
-      <h5 class="fw-bold mb-4 text-primary"><i class="bi bi-person-lines-fill me-2"></i>Kişisel Bilgiler</h5>
+  <div class="col-lg-8">
+    <div class="p-4 border border-light-subtle rounded-4 bg-white shadow-sm h-100">
+      <div class="d-flex justify-content-between align-items-start mb-4 gap-3">
+        <div>
+          <p class="text-muted text-uppercase small fw-bold mb-2">Hesap Ozeti</p>
+          <h4 class="fw-bold mb-1">{{ profile.firstName }} {{ profile.lastName }}</h4>
+          <p class="text-secondary mb-0">{{ profile.email }}</p>
+        </div>
 
-      <form (ngSubmit)="onUpdateProfile()">
-        <div class="row g-3">
-          <div class="col-md-12">
-            <label class="form-label small fw-bold text-muted">Ad Soyad</label>
-            <input type="text" class="form-control rounded-pill px-3" [(ngModel)]="userProfile.fullName" name="fullName">
-          </div>
+        <span class="badge rounded-pill text-bg-primary px-3 py-2">
+          {{ profile.memberType }}
+        </span>
+      </div>
 
-          <div class="col-md-6">
-            <label class="form-label small fw-bold text-muted">E-posta</label>
-            <input type="email" class="form-control rounded-pill px-3" [(ngModel)]="userProfile.email" name="email">
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label small fw-bold text-muted">Telefon</label>
-            <input type="text" class="form-control rounded-pill px-3" [(ngModel)]="userProfile.phone" name="phone">
-          </div>
-
-          <div class="col-12 mt-4">
-            <button type="submit" class="btn btn-primary px-5 rounded-pill fw-bold shadow-sm">
-              Değişiklikleri Kaydet
-            </button>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="profile-field">
+            <label class="form-label small fw-bold text-muted">Ad</label>
+            <div class="form-control rounded-pill px-3 bg-light">{{ profile.firstName }}</div>
           </div>
         </div>
-      </form>
+
+        <div class="col-md-6">
+          <div class="profile-field">
+            <label class="form-label small fw-bold text-muted">Soyad</label>
+            <div class="form-control rounded-pill px-3 bg-light">{{ profile.lastName }}</div>
+          </div>
+        </div>
+
+        <div class="col-md-7">
+          <div class="profile-field">
+            <label class="form-label small fw-bold text-muted">E-posta</label>
+            <div class="form-control rounded-pill px-3 bg-light">{{ profile.email }}</div>
+          </div>
+        </div>
+
+        <div class="col-md-5">
+          <div class="profile-field">
+            <label class="form-label small fw-bold text-muted">Uyelik Tipi</label>
+            <div class="form-control rounded-pill px-3 bg-light">{{ profile.memberType }}</div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="col-lg-5">
-    <div class="p-4 border border-light-subtle rounded-4 bg-white shadow-sm mb-3">
-      <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-mortarboard-fill me-2"></i>Eğitim Durumu</h5>
-      <ul class="list-unstyled mb-0">
-        <li class="mb-3">
-          <span class="d-block small text-muted">Lisans</span>
-          <span class="fw-semibold text-dark">{{ userProfile.university }}</span>
+  <div class="col-lg-4">
+    <div class="p-4 border border-light-subtle rounded-4 bg-light-subtle h-100">
+      <h5 class="fw-bold mb-3 text-primary">Hesap Durumu</h5>
+      <p class="text-secondary mb-3">
+        Profil ekrani aktif kullanicinin temel hesap bilgilerini ve uyelik tipini gosterir.
+      </p>
+      <ul class="list-unstyled mb-0 d-flex flex-column gap-3">
+        <li class="d-flex justify-content-between align-items-center">
+          <span class="text-muted">Hesap Tipi</span>
+          <span class="fw-semibold">{{ profile.memberType }}</span>
         </li>
-        <li class="mb-3">
-          <span class="d-block small text-muted">Önlisans</span>
-          <span class="fw-semibold text-dark">{{ userProfile.associateDegree }}</span>
-        </li>
-        <li>
-          <span class="d-block small text-muted">Öğrenci No</span>
-          <span class="fw-semibold text-dark font-monospace">{{ userProfile.studentNumber }}</span>
+        <li class="d-flex justify-content-between align-items-center">
+          <span class="text-muted">E-posta</span>
+          <span class="fw-semibold text-truncate ms-3">{{ profile.email }}</span>
         </li>
       </ul>
-    </div>
-
-    <div class="p-4 border border-light-subtle rounded-4 bg-white shadow-sm">
-      <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-shield-lock-fill me-2"></i>Güvenlik</h5>
-      <p class="small text-muted mb-3">Hesap güvenliğinizi korumak için periyodik olarak şifrenizi güncelleyin.</p>
-      <button class="btn btn-outline-secondary btn-sm rounded-pill w-100 fw-bold">Şifre Değiştir</button>
     </div>
   </div>
 </div>

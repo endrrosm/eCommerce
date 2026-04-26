@@ -1,0 +1,379 @@
+<section class="corporate-shell">
+  <div class="corporate-hero">
+    <div>
+      <span class="eyebrow">Corporate Control Center</span>
+      <h1>Scale operations, inventory, and revenue from one workspace.</h1>
+      <p>
+        Manage catalog updates, track low-stock risk, monitor fulfillment, and respond to customer feedback with a
+        single corporate-facing dashboard.
+      </p>
+      <small class="d-block mt-3 opacity-75" *ngIf="storeId">Live store data for Store #{{ storeId }}</small>
+    </div>
+
+    <div class="hero-actions">
+      <button type="button" class="btn btn-light btn-lg rounded-pill px-4 fw-semibold" (click)="openCreateProduct()">Create Product</button>
+      <button type="button" class="btn btn-outline-light rounded-pill px-4">Export Revenue Report</button>
+    </div>
+  </div>
+
+  <div class="range-switcher">
+    <button
+      *ngFor="let range of dateRanges"
+      type="button"
+      class="btn rounded-pill px-4"
+      [ngClass]="range === activeRange ? 'btn-dark active-range' : 'btn-outline-dark'"
+      (click)="setDateRange(range)"
+    >
+      {{ range }}
+    </button>
+  </div>
+
+  <div class="border rounded-4 bg-white text-center py-5 mb-4 shadow-sm" *ngIf="isLoading">
+    <div class="spinner-border text-dark" role="status"></div>
+    <p class="mb-0 mt-3">Loading live corporate metrics...</p>
+  </div>
+
+  <div class="border rounded-4 bg-white text-center py-5 mb-4 shadow-sm text-danger" *ngIf="!isLoading && errorMessage">
+    <i class="bi bi-exclamation-octagon"></i>
+    <p class="mb-0 mt-3">{{ errorMessage }}</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !errorMessage">
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-md-6 col-xl-3" *ngFor="let kpi of kpis">
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="metric-icon" [ngClass]="'tone-' + kpi.tone">
+              <i class="bi" [ngClass]="kpi.icon"></i>
+            </span>
+            <span class="metric-change" [ngClass]="'text-' + kpi.tone">{{ kpi.change }}</span>
+          </div>
+          <strong>{{ kpi.formattedValue }}</strong>
+          <p>{{ kpi.label }}</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-xl-8">
+        <section class="panel-card h-100">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Catalog Management</span>
+              <h2>Product CRUD overview</h2>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" (click)="toggleCatalogManager()">
+              {{ isCatalogManagerOpen ? 'Hide Catalog Editor' : 'Manage Catalog' }}
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle corporate-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>SKU</th>
+                  <th>Category</th>
+                  <th>Stock</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let product of catalogProducts">
+                  <td class="fw-semibold">{{ product.name }}</td>
+                  <td>{{ product.sku }}</td>
+                  <td>{{ product.categoryName }}</td>
+                  <td>{{ product.stockQuantity }}</td>
+                  <td>{{ product.currency }} {{ product.price }}</td>
+                  <td>
+                    <span class="status-pill" [class.warn]="product.stockQuantity <= product.lowStockThreshold">
+                      {{ product.isActive ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <div class="table-actions">
+                      <button type="button" class="btn btn-sm btn-dark rounded-pill" (click)="editProduct(product)">Edit</button>
+                      <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" (click)="deleteProduct(product)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="!catalogProducts.length">
+                  <td colspan="7" class="text-center text-muted py-4">No products found for this store yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-12 col-xl-4">
+        <section class="panel-card h-100">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Inventory Tracking</span>
+              <h2>Low-stock alerts</h2>
+            </div>
+          </div>
+
+          <div class="stack-list">
+            <article class="alert-card" *ngFor="let alert of inventoryAlerts">
+              <div class="alert-header">
+                <strong>{{ alert.item }}</strong>
+                <span>{{ alert.remaining }} left</span>
+              </div>
+              <p>{{ alert.warehouse }}</p>
+              <small>{{ alert.reorder }}</small>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-12 col-xl-5">
+        <section class="panel-card h-100">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Order Management</span>
+              <h2>Fulfillment workflow</h2>
+            </div>
+          </div>
+
+          <div class="workflow">
+            <article class="workflow-step" *ngFor="let stage of fulfillmentStages; let i = index">
+              <div class="workflow-index">{{ i + 1 }}</div>
+              <div>
+                <strong>{{ stage.label }}</strong>
+                <p>{{ stage.detail }}</p>
+              </div>
+              <span class="workflow-count">{{ stage.count }}</span>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-12 col-xl-7">
+        <section class="panel-card h-100">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Sales Analytics</span>
+              <h2>Order performance for {{ activeRange }}</h2>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill">Open detailed analytics</button>
+          </div>
+
+          <div class="analytics-list">
+            <div class="analytics-row" *ngFor="let item of analytics">
+              <div class="analytics-meta">
+                <strong>{{ item.label }}</strong>
+                <span>{{ item.amount }}</span>
+              </div>
+              <div class="analytics-bar">
+                <span [style.width.%]="item.value"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-12 col-xl-6">
+        <section class="panel-card h-100">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Customer Segmentation</span>
+              <h2>Behavior-driven segments</h2>
+            </div>
+          </div>
+
+          <div class="segment-grid">
+            <article class="segment-card" *ngFor="let segment of customerSegments">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>{{ segment.name }}</strong>
+                <span>{{ segment.share }}%</span>
+              </div>
+              <div class="segment-progress">
+                <span [style.width.%]="segment.share"></span>
+              </div>
+              <p>{{ segment.insight }}</p>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-12 col-xl-6">
+        <section class="panel-card h-100">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Revenue Reports</span>
+              <h2>Drill-down by revenue stream</h2>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill">Download XLSX</button>
+          </div>
+
+          <div class="revenue-list">
+            <article class="revenue-row" *ngFor="let item of revenueBreakdown">
+              <div>
+                <strong>{{ item.stream }}</strong>
+                <p>Contribution by category</p>
+              </div>
+              <div class="text-end">
+                <strong>{{ item.amount }}</strong>
+                <span>{{ item.delta }}</span>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-12">
+        <section class="panel-card">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Review Management</span>
+              <h2>Respond faster to account feedback</h2>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill">Open review inbox</button>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-lg-4" *ngFor="let review of reviews">
+              <article class="review-card">
+                <div class="review-top">
+                  <strong>{{ review.customer }}</strong>
+                  <span class="review-rating" [ngClass]="'tone-' + review.tone">{{ review.rating }}/5</span>
+                </div>
+                <p>{{ review.comment }}</p>
+                <small>{{ review.action }}</small>
+              </article>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel-card catalog-editor" *ngIf="isCatalogManagerOpen">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Live Catalog Editor</span>
+          <h2>{{ editingProductId ? 'Update product' : 'Create a new product' }}</h2>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" (click)="startCreateProduct()">
+          Reset Form
+        </button>
+      </div>
+
+      <div class="catalog-editor-grid">
+        <div class="catalog-list-panel">
+          <div class="catalog-list-header">
+            <strong>Quick product picker</strong>
+            <span *ngIf="!isCatalogLoading">{{ catalogProducts.length }} items</span>
+          </div>
+
+          <div class="border rounded-4 bg-white text-center py-4" *ngIf="isCatalogLoading">
+            <div class="spinner-border spinner-border-sm text-dark" role="status"></div>
+            <p class="mb-0 mt-2">Loading products...</p>
+          </div>
+
+          <div class="catalog-list" *ngIf="!isCatalogLoading">
+            <article class="catalog-product-card" *ngFor="let product of catalogProducts" [class.active]="isEditingProduct(product.id)">
+              <div class="catalog-product-top">
+                <div>
+                  <strong>{{ product.name }}</strong>
+                  <p>{{ product.categoryName }} · {{ product.sku }}</p>
+                </div>
+                <span class="status-pill" [class.warn]="product.stockQuantity <= product.lowStockThreshold">
+                  {{ product.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+
+              <div class="catalog-product-meta">
+                <span>{{ product.currency }} {{ product.price }}</span>
+                <span>Stock {{ product.stockQuantity }}</span>
+                <span>Slug {{ product.slug }}</span>
+              </div>
+
+              <div class="catalog-product-actions">
+                <button type="button" class="btn btn-sm btn-dark rounded-pill" (click)="editProduct(product)">Edit</button>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" (click)="deleteProduct(product)">Delete</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <form class="catalog-form" [formGroup]="catalogForm" (ngSubmit)="submitCatalogForm()">
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label">Product name</label>
+              <input class="form-control" formControlName="name" type="text" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">SKU</label>
+              <input class="form-control" formControlName="sku" type="text" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">Category</label>
+              <select class="form-select" formControlName="categoryId">
+                <option [ngValue]="null">Select category</option>
+                <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">Brand</label>
+              <input class="form-control" formControlName="brand" type="text" />
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Short description</label>
+              <textarea class="form-control" formControlName="shortDescription" rows="3"></textarea>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Image URL</label>
+              <input class="form-control" formControlName="imageUrl" type="url" />
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label">Price</label>
+              <input class="form-control" formControlName="price" type="number" step="0.01" min="0" />
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label">Stock quantity</label>
+              <input class="form-control" formControlName="stockQuantity" type="number" min="0" />
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label">Low stock threshold</label>
+              <input class="form-control" formControlName="lowStockThreshold" type="number" min="0" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">Currency</label>
+              <input class="form-control text-uppercase" formControlName="currency" type="text" maxlength="3" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">Status</label>
+              <select class="form-select" formControlName="isActive">
+                <option [ngValue]="true">Active</option>
+                <option [ngValue]="false">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="catalog-form-actions">
+            <button type="submit" class="btn btn-dark rounded-pill px-4" [disabled]="isSavingCatalog">
+              {{ isSavingCatalog ? 'Saving...' : (editingProductId ? 'Update Product' : 'Create Product') }}
+            </button>
+            <button type="button" class="btn btn-outline-dark rounded-pill px-4" (click)="startCreateProduct()">
+              Clear
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </ng-container>
+</section>

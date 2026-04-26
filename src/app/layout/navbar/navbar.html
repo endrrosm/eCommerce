@@ -17,15 +17,18 @@
         <li class="nav-item">
           <a class="nav-link" href="#">Campaigns</a>
         </li>
+        <li class="nav-item" *ngIf="isCorporateUser">
+          <a class="nav-link" routerLink="/corporate" routerLinkActive="active">Corporate</a>
+        </li>
       </ul>
 
-      <form class="d-flex me-3" role="search" (submit)="$event.preventDefault()">
+      <form class="d-flex me-3" role="search" (submit)="$event.preventDefault()" *ngIf="isShopperUser">
         <input class="form-control me-2" type="search" placeholder="Search products..." aria-label="Search"
           (input)="onSearch($event)">
       </form>
 
       <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-outline-light position-relative" routerLink="/cart">
+        <button class="btn btn-outline-light position-relative" routerLink="/cart" *ngIf="isShopperUser">
           🛒 Cart
           <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
             {{ cartItems }} </span>
@@ -48,22 +51,22 @@
                 </a>
               </li>
 
-              <li>
+              <li *ngIf="isShopperUser">
                 <a class="dropdown-item py-2" routerLink="/user/orders">
                   <i class="bi bi-box-seam me-2"></i>My Orders
                 </a>
               </li>
 
-              <li>
-                <a class="dropdown-item py-2" routerLink="/user/addresses">
-                  <i class="bi bi-geo-alt me-2"></i>My Addresses
-                </a>
-              </li>
-
-              <li>
+              <li *ngIf="isShopperUser">
                 <a class="dropdown-item py-2 d-flex justify-content-between align-items-center" routerLink="/wishlist">
                   <span><i class="bi bi-heart-fill text-danger me-2"></i>My Wishlist</span>
                   <span class="badge bg-danger-subtle text-danger rounded-pill" *ngIf="wishlistCount > 0">{{ wishlistCount }}</span>
+                </a>
+              </li>
+
+              <li *ngIf="isCorporateUser">
+                <a class="dropdown-item py-2" routerLink="/corporate">
+                  <i class="bi bi-building me-2"></i>Corporate Center
                 </a>
               </li>
 

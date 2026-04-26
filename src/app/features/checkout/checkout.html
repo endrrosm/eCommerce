@@ -27,35 +27,40 @@
                 <div class="invalid-feedback">Please enter a valid email.</div>
               </div>
 
-              <div class="col-12">
+              <div class="col-md-8">
                 <label class="form-label">Full Address</label>
                 <textarea class="form-control" rows="3" formControlName="address"
                           [class.is-invalid]="checkoutForm.get('address')?.invalid && checkoutForm.get('address')?.touched"></textarea>
                 <div class="invalid-feedback">Address is required (min 10 chars).</div>
               </div>
+
+              <div class="col-md-4">
+                <label class="form-label">City</label>
+                <input type="text" class="form-control" formControlName="city"
+                       [class.is-invalid]="checkoutForm.get('city')?.invalid && checkoutForm.get('city')?.touched">
+                <div class="invalid-feedback">Please enter a valid city.</div>
+              </div>
             </div>
 
             <h5 class="mb-3 border-bottom pb-2">Payment Details</h5>
 
-            <div class="row g-3 mb-4">
-              <div class="col-md-8">
-                <label class="form-label">Credit Card Number</label>
-                <input type="text" class="form-control" placeholder="1234567890123456" formControlName="cardNumber"
-                       [class.is-invalid]="checkoutForm.get('cardNumber')?.invalid && checkoutForm.get('cardNumber')?.touched" maxlength="16">
-                <div class="invalid-feedback">Must be exactly 16 digits.</div>
+            <div class="mb-4">
+              <label class="form-label">Card Information</label>
+              <div class="form-control py-3" style="min-height: 48px;">
+                <div id="card-element"></div>
               </div>
+              <div class="form-text">Use a Stripe test card like `4242 4242 4242 4242` with any future date and any CVC.</div>
+            </div>
 
-              <div class="col-md-4">
-                <label class="form-label">CVV</label>
-                <input type="text" class="form-control" placeholder="123" formControlName="cvv"
-                       [class.is-invalid]="checkoutForm.get('cvv')?.invalid && checkoutForm.get('cvv')?.touched" maxlength="3">
-                <div class="invalid-feedback">Must be 3 digits.</div>
-              </div>
+            <div class="alert alert-danger" *ngIf="paymentError">
+              {{ paymentError }}
             </div>
 
             <div class="d-grid gap-2 d-md-flex justify-content-md-end align-items-center mt-5">
-              <span class="fs-4 fw-bold me-md-4">Total: <span class="text-primary">${{ totalPrice }}</span></span>
-              <button type="submit" class="btn btn-success btn-lg px-5">Place Order</button>
+              <span class="fs-4 fw-bold me-md-4">Total: <span class="text-primary">${{ totalPrice.toFixed(2) }}</span></span>
+              <button type="submit" class="btn btn-success btn-lg px-5" [disabled]="isSubmitting || !stripeReady">
+                {{ isSubmitting ? 'Processing...' : 'Pay Now' }}
+              </button>
             </div>
 
           </form>

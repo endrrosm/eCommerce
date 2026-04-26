@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { CartService } from '../../../core/services/cart';
 import { RouterModule } from '@angular/router';
 import { WishlistService } from '../../../core/services/wishlist';
+import { AuthService } from '../../../core/services/auth';
+import { StoreProduct } from '../../../core/services/products';
 
 @Component({
   selector: 'app-product-card',
@@ -12,20 +14,29 @@ import { WishlistService } from '../../../core/services/wishlist';
   styleUrls: ['./product-card.css'],
 })
 export class ProductCard {
-  @Input() product: any;
+  @Input({ required: true }) product!: StoreProduct;
 
   constructor(
     public cartService: CartService,
     public wishlistService: WishlistService,
+    private authService: AuthService,
   ) {}
 
-  addToCart(event: Event, product: any) {
+  addToCart(event: Event, product: StoreProduct) {
     event.stopPropagation();
     this.cartService.addToCart(product);
   }
 
-  toggleFavorite(event: Event, product: any) {
+  toggleFavorite(event: Event, product: StoreProduct) {
     event.stopPropagation();
     this.wishlistService.toggleWishlist(product);
+  }
+
+  get roundedRating(): number {
+    return Math.round(this.product.averageRating);
+  }
+
+  get isCorporateUser(): boolean {
+    return this.authService.isCorporateUser();
   }
 }

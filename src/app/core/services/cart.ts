@@ -70,6 +70,10 @@ export class CartService {
     return this.cartItems.value.reduce((total, item) => total + item.price * item.quantity, 0);
   }
 
+  getItems(): any[] {
+    return [...this.cartItems.value];
+  }
+
   clearCart() {
     localStorage.removeItem('cart');
     this.cartItems.next([]);

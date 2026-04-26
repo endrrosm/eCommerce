@@ -45,6 +45,14 @@ export class Navbar implements OnInit {
     this.searchService.setSearchTerm(inputValue);
   }
 
+  get isCorporateUser() {
+    return this.authService.isCorporateUser(this.currentUser);
+  }
+
+  get isShopperUser() {
+    return !this.isCorporateUser;
+  }
+
   logout() {
     this.authService.logout();
   }

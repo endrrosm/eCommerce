@@ -1,0 +1,75 @@
+<div class="ai-chatbot">
+  <button class="chat-toggle btn btn-primary rounded-pill shadow-lg" type="button" (click)="toggle()">
+    <i class="bi bi-stars me-2"></i>
+    AI Assistant
+  </button>
+
+  <div class="chat-panel shadow-lg border-0" *ngIf="isOpen">
+    <div class="chat-header">
+      <div>
+        <h5 class="mb-1">Gemini Product Agent</h5>
+        <p class="mb-0 small">Answers from this store's catalog and your own orders only.</p>
+      </div>
+      <button class="btn btn-sm btn-light rounded-pill px-3" type="button" (click)="toggle()">Close</button>
+    </div>
+
+    <div class="chat-body">
+      <div class="quick-prompts mb-3">
+        <button
+          *ngFor="let prompt of quickPrompts"
+          class="btn btn-sm btn-outline-secondary rounded-pill"
+          type="button"
+          (click)="usePrompt(prompt)">
+          {{ prompt }}
+        </button>
+      </div>
+
+      <div class="messages d-flex flex-column gap-3">
+        <div
+          *ngFor="let message of messages"
+          class="message-bubble"
+          [ngClass]="message.role === 'user' ? 'user-bubble ms-auto' : 'assistant-bubble'">
+          <div class="message-label small fw-bold mb-1">
+            {{ message.role === 'user' ? 'You' : 'Assistant' }}
+          </div>
+          <div class="message-text">{{ message.text }}</div>
+
+          <div class="product-cards" *ngIf="message.products?.length && message.role === 'assistant'">
+            <a
+              *ngFor="let product of message.products; trackBy: trackByProductSlug"
+              class="product-card"
+              [routerLink]="['/product', product.slug]">
+              <img [src]="product.imageUrl || 'https://placehold.co/320x320?text=Product'" [alt]="product.name" class="product-card-image">
+              <div class="product-card-content">
+                <div class="product-card-category">{{ product.categoryName || 'Product' }}</div>
+                <div class="product-card-title">{{ product.name }}</div>
+                <div class="product-card-meta">{{ product.brand || 'Generic' }}</div>
+                <div class="product-card-description">{{ product.shortDescription }}</div>
+                <div class="product-card-meta" *ngIf="product.reviewCount > 0">
+                  {{ product.reviewCount }} ratings • {{ product.averageRating ?? 0 | number:'1.1-1' }}/5
+                </div>
+                <div class="product-card-price">{{ product.price | number:'1.2-2' }} {{ product.currency || 'USD' }}</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="assistant-bubble message-bubble" *ngIf="isLoading">
+          <div class="message-label small fw-bold mb-1">Assistant</div>
+          <div class="message-text">Checking the catalog and your order context...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-footer">
+      <textarea
+        [(ngModel)]="query"
+        class="form-control"
+        rows="2"
+        placeholder="Ask about products, prices, recommendations, or your own orders..."></textarea>
+      <button class="btn btn-primary mt-3 w-100" type="button" (click)="send()" [disabled]="isLoading">
+        {{ isLoading ? 'Sending...' : 'Send' }}
+      </button>
+    </div>
+  </div>
+</div>
