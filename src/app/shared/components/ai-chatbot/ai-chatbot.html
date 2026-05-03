@@ -1,30 +1,32 @@
-<div class="ai-chatbot">
-  <button class="chat-toggle btn btn-primary rounded-pill shadow-lg" type="button" (click)="toggle()">
-    <i class="bi bi-stars me-2"></i>
-    AI Assistant
-  </button>
-
-  <div class="chat-panel shadow-lg border-0" *ngIf="isOpen">
+<section class="ai-chat-page">
+  <div class="chat-panel shadow-lg border-0">
     <div class="chat-header">
       <div>
-        <h5 class="mb-1">Gemini Product Agent</h5>
-        <p class="mb-0 small">Answers from this store's catalog and your own orders only.</p>
+        <div class="eyebrow">{{ isCorporateUser ? 'Corporate Workspace' : 'Personal Shopping' }}</div>
+        <h1 class="mb-2">{{ pageTitle }}</h1>
+        <p class="mb-0">{{ pageDescription }}</p>
       </div>
-      <button class="btn btn-sm btn-light rounded-pill px-3" type="button" (click)="toggle()">Close</button>
+
+      <div class="header-topics">
+        <div class="topics-title">Example topics</div>
+        <div class="topics-grid">
+          <span class="topic-pill" *ngFor="let topic of exampleTopics">{{ topic }}</span>
+        </div>
+      </div>
     </div>
 
     <div class="chat-body">
-      <div class="quick-prompts mb-3">
-        <button
-          *ngFor="let prompt of quickPrompts"
-          class="btn btn-sm btn-outline-secondary rounded-pill"
-          type="button"
-          (click)="usePrompt(prompt)">
-          {{ prompt }}
-        </button>
-      </div>
-
       <div class="messages d-flex flex-column gap-3">
+        <div class="quick-prompts">
+          <button
+            *ngFor="let prompt of quickPrompts"
+            class="btn btn-sm btn-outline-secondary rounded-pill"
+            type="button"
+            (click)="usePrompt(prompt)">
+            {{ prompt }}
+          </button>
+        </div>
+
         <div
           *ngFor="let message of messages"
           class="message-bubble"
@@ -56,7 +58,7 @@
 
         <div class="assistant-bubble message-bubble" *ngIf="isLoading">
           <div class="message-label small fw-bold mb-1">Assistant</div>
-          <div class="message-text">Checking the catalog and your order context...</div>
+          <div class="message-text">Checking the catalog and your authorized data...</div>
         </div>
       </div>
     </div>
@@ -65,11 +67,11 @@
       <textarea
         [(ngModel)]="query"
         class="form-control"
-        rows="2"
-        placeholder="Ask about products, prices, recommendations, or your own orders..."></textarea>
-      <button class="btn btn-primary mt-3 w-100" type="button" (click)="send()" [disabled]="isLoading">
-        {{ isLoading ? 'Sending...' : 'Send' }}
+        rows="3"
+        [placeholder]="placeholder"></textarea>
+      <button class="btn btn-primary mt-3" type="button" (click)="send()" [disabled]="isLoading">
+        {{ isLoading ? 'Sending...' : 'Send Message' }}
       </button>
     </div>
   </div>
-</div>
+</section>

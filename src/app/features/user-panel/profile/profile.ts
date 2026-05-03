@@ -41,11 +41,19 @@ export class ProfileComponent implements OnInit {
       firstName: firstName ?? '-',
       lastName: rest.join(' ') || '-',
       email: currentUser?.email ?? '-',
-      memberType: this.formatMemberType(currentUser?.roleType),
+      memberType: this.formatMemberType(currentUser?.membershipType, currentUser?.roleType),
     };
   }
 
-  private formatMemberType(roleType?: string): string {
+  private formatMemberType(membershipType?: string | null, roleType?: string): string {
+    if (membershipType) {
+      return membershipType
+        .toLowerCase()
+        .split('_')
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ') + ' Member';
+    }
+
     if (!roleType) {
       return 'Standard Member';
     }

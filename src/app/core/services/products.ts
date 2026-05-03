@@ -39,6 +39,7 @@ interface ApiProductReview {
   createdAt: string;
   firstName: string | null;
   lastName: string | null;
+  purchased: number | boolean | null;
 }
 
 export interface StoreProduct {
@@ -62,6 +63,12 @@ export interface ProductReview {
   comment: string;
   createdAt: string;
   reviewerName: string;
+  purchased: boolean;
+}
+
+export interface ProductReviewPayload {
+  starRating: number;
+  comment: string;
 }
 
 export interface ProductCategoryOption {
@@ -150,9 +157,14 @@ export class ProductService {
             comment: review.comment?.trim() || '',
             createdAt: review.createdAt,
             reviewerName: [review.firstName?.trim(), review.lastName?.trim()].filter(Boolean).join(' ') || 'Anonymous',
+            purchased: !!review.purchased,
           })),
         ),
       );
+  }
+
+  submitReview(productId: number, payload: ProductReviewPayload): Observable<void> {
+    return this.http.post<void>(`${this.apiBaseUrl}/products/${productId}/reviews`, payload);
   }
 
   getCategoryOptions(): Observable<ProductCategoryOption[]> {

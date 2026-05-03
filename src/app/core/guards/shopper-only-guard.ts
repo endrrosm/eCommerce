@@ -6,6 +6,10 @@ export const ShopperOnlyGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
+  if (authService.isAdmin()) {
+    return router.createUrlTree(['/admin']);
+  }
+
   if (authService.isCorporateUser()) {
     return router.createUrlTree(['/corporate']);
   }

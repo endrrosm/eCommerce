@@ -37,7 +37,13 @@ export class LoginComponent implements OnInit {
       this.authService.login(email, password).subscribe({
         next: (user) => {
           this.notificationService.showToast('Successfully logged in!', 'success');
-          this.router.navigate([this.authService.isCorporateUser(user) ? '/corporate' : '/']);
+          this.router.navigate([
+            this.authService.isAdmin(user)
+              ? '/admin'
+              : this.authService.isCorporateUser(user)
+                ? '/corporate'
+                : '/'
+          ]);
         },
         error: () => {
           this.notificationService.showToast('Invalid email or password.', 'danger');

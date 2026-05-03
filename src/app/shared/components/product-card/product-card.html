@@ -30,7 +30,7 @@
 
     <p class="card-text text-primary fw-semibold mb-3">${{ product.price.toFixed(2) }}</p>
 
-    <div class="mt-auto d-flex gap-2" *ngIf="!isCorporateUser; else corporateProductAction">
+    <div class="mt-auto d-flex gap-2" *ngIf="!isRestrictedCommerceUser; else corporateProductAction">
       <button class="btn btn-primary flex-grow-1 d-flex align-items-center justify-content-center gap-1"
               (click)="cartService.addToCart(product)">
         <i class="bi bi-cart-plus"></i> Add

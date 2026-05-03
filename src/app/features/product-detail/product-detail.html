@@ -34,11 +34,12 @@
         {{ product.description }}
       </p>
 
-      <div class="d-grid gap-3 d-sm-flex justify-content-sm-start" *ngIf="!isCorporateUser; else corporateInfo">
+      <div class="d-grid gap-3 d-sm-flex justify-content-sm-start" *ngIf="!isRestrictedCommerceUser; else corporateInfo">
 
         <button class="btn btn-primary btn-lg px-5 py-3 shadow-sm fw-medium d-flex align-items-center justify-content-center gap-2"
-                (click)="cartService.addToCart(product)">
-          <i class="bi bi-cart-plus"></i> Add to Cart
+                (click)="cartService.addToCart(product)"
+                [disabled]="product.stockQuantity <= 0">
+          <i class="bi bi-cart-plus"></i> {{ product.stockQuantity <= 0 ? 'Out of Stock' : 'Add to Cart' }}
         </button>
 
         <button class="btn btn-outline-danger btn-lg px-4 py-3 d-flex align-items-center justify-content-center gap-2"
@@ -48,7 +49,7 @@
       </div>
       <ng-template #corporateInfo>
         <div class="alert alert-dark border-0 rounded-4 px-4 py-3 mb-0">
-          Corporate accounts can review catalog details here, but shopping and payment actions are disabled.
+          Corporate and admin accounts can review catalog details here, but shopping and payment actions are disabled.
         </div>
       </ng-template>
     </div>
@@ -64,12 +65,65 @@
       <span class="badge text-bg-light border px-3 py-2">{{ reviews.length }} reviews</span>
     </div>
 
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" *ngIf="canLeaveReview; else reviewAccessInfo">
+      <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-center mb-3">
+        <div>
+          <h4 class="h5 fw-bold mb-1">Leave a review</h4>
+          <p class="text-muted mb-0">You can review this product even if you have not purchased it yet.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            class="btn btn-sm"
+            *ngFor="let star of selectedReviewStars"
+            [ngClass]="star <= reviewRating ? 'btn-warning text-dark' : 'btn-outline-secondary'"
+            (click)="setReviewRating(star)"
+          >
+            <i class="bi" [ngClass]="star <= reviewRating ? 'bi-star-fill' : 'bi-star'"></i>
+            {{ star }}
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Comment (optional)</label>
+        <textarea
+          class="form-control"
+          rows="4"
+          maxlength="1000"
+          [(ngModel)]="reviewComment"
+          placeholder="Share your experience with this product..."
+        ></textarea>
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <button class="btn btn-primary px-4" type="button" [disabled]="isSubmittingReview" (click)="submitReview()">
+          {{ isSubmittingReview ? 'Saving...' : 'Submit Review' }}
+        </button>
+      </div>
+    </div>
+
+    <ng-template #reviewAccessInfo>
+      <div class="rounded-4 border bg-light p-4 mb-4 text-muted" *ngIf="!isRestrictedCommerceUser; else restrictedReviewInfo">
+        Sign in with a shopper account to leave a review.
+      </div>
+    </ng-template>
+
+    <ng-template #restrictedReviewInfo>
+      <div class="rounded-4 border bg-light p-4 mb-4 text-muted">
+        Corporate and admin accounts can view reviews, but cannot submit them.
+      </div>
+    </ng-template>
+
     <div class="d-flex flex-column gap-3" *ngIf="reviews.length > 0; else emptyReviews">
       <article class="review-card rounded-4 border p-4 bg-white shadow-sm"
                *ngFor="let review of reviews; trackBy: trackByReviewId">
         <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
           <div>
             <h4 class="h6 fw-bold mb-1">{{ review.reviewerName }}</h4>
+            <div class="small text-muted mb-2">
+              {{ review.purchased ? 'Bu urunu satin aldi' : 'Bu urunu satin almadan yorum yapti' }}
+            </div>
             <div class="d-flex align-items-center gap-1 text-warning">
               <i class="bi"
                  *ngFor="let star of [1, 2, 3, 4, 5]"
@@ -80,7 +134,7 @@
           <span class="text-muted small">{{ review.createdAt | date: 'mediumDate' }}</span>
         </div>
 
-        <p class="text-muted mb-0">{{ review.comment }}</p>
+        <p class="text-muted mb-0">{{ review.comment || 'No written comment.' }}</p>
       </article>
     </div>
 

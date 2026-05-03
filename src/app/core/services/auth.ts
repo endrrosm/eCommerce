@@ -9,15 +9,17 @@ interface BackendLoginResponse {
   last_name: string;
   email: string;
   role_type: string;
+  membership_type?: string | null;
   token: string;
   expires_in_ms: number;
 }
 
-interface AuthUser {
+export interface AuthUser {
   id: number;
   email: string;
   name: string;
   roleType: string;
+  membershipType?: string | null;
   token: string;
   tokenExpiresAt: number;
 }
@@ -27,6 +29,7 @@ interface AuthUser {
 })
 export class AuthService {
   private readonly apiBaseUrl = 'http://localhost:8080/api';
+  private readonly adminRoles = new Set(['ADMIN']);
   private readonly corporateRoles = new Set([
     'SELLER',
     'CORPORATE',
@@ -55,7 +58,7 @@ export class AuthService {
     return parsedUser as AuthUser;
   }
 
-  private currentUser = new BehaviorSubject<any>(this.getSavedUser());
+  private currentUser = new BehaviorSubject<AuthUser | null>(this.getSavedUser());
   currentUser$ = this.currentUser.asObservable();
 
   constructor(private http: HttpClient) { }
@@ -67,6 +70,7 @@ export class AuthService {
         email: response.email,
         name: `${response.first_name} ${response.last_name}`.trim(),
         roleType: response.role_type,
+        membershipType: response.membership_type ?? null,
         token: response.token,
         tokenExpiresAt: Date.now() + response.expires_in_ms
       })),
@@ -84,6 +88,11 @@ export class AuthService {
 
   get currentUserValue() {
     return this.currentUser.value;
+  }
+
+  isAdmin(user = this.currentUser.value) {
+    const roleType = user?.roleType?.toUpperCase?.();
+    return !!roleType && this.adminRoles.has(roleType);
   }
 
   isCorporateUser(user = this.currentUser.value) {

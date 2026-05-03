@@ -26,18 +26,85 @@
       </div>
 
       <div class="card-body p-3 p-md-4">
+        <div
+          *ngIf="order.customerNotice"
+          class="alert alert-warning border-0 rounded-4 px-3 py-3 mb-4"
+        >
+          {{ order.customerNotice }}
+        </div>
+
         <div class="d-flex flex-column gap-3">
-          <div *ngFor="let item of order.items" class="d-flex align-items-center justify-content-between">
-            <div class="d-flex align-items-center">
+          <div *ngFor="let item of order.items" class="order-item-row">
+            <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+              <div class="d-flex align-items-center">
               <img [src]="item.imageUrl" [alt]="item.name"
                    class="rounded-3 border me-3" style="width: 50px; height: 50px; object-fit: cover;">
-              <div>
-                <h6 class="mb-0 fw-semibold">{{ item.name }}</h6>
-                <small class="text-muted">{{ item.subtitle }}</small>
+                <div>
+                  <h6 class="mb-0 fw-semibold">{{ item.name }}</h6>
+                  <small class="text-muted">{{ item.subtitle }}</small>
+                </div>
+              </div>
+              <div class="text-end ms-auto">
+                <span class="fw-medium d-block">${{ item.price }}</span>
+                <button
+                  *ngIf="order.status === 'DELIVERED'"
+                  type="button"
+                  class="btn btn-sm btn-outline-primary rounded-pill mt-2"
+                  (click)="openReviewForm(item.productId)"
+                >
+                  {{ getReviewButtonLabel(item.productId) }}
+                </button>
               </div>
             </div>
-            <div class="text-end">
-              <span class="fw-medium">${{ item.price }}</span>
+
+            <div *ngIf="order.status === 'DELIVERED' && activeReviewProductId === item.productId" class="review-form-card border rounded-4 p-3 mt-3 bg-light-subtle">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div>
+                  <h6 class="fw-bold mb-1">{{ item.name }} icin degerlendirme</h6>
+                  <p class="text-secondary small mb-0">Puaniniz ve yorumunuz veritabanina kaydedilir.</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-link text-secondary text-decoration-none" (click)="cancelReviewForm()">
+                  Vazgec
+                </button>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Puan</label>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <button
+                    *ngFor="let filled of getStars(reviewRating); let index = index"
+                    type="button"
+                    class="btn btn-sm star-button"
+                    [ngClass]="filled ? 'btn-warning' : 'btn-outline-secondary'"
+                    (click)="reviewRating = index + 1"
+                  >
+                    <i class="bi" [ngClass]="filled ? 'bi-star-fill' : 'bi-star'"></i>
+                  </button>
+                  <span class="text-muted small">{{ reviewRating }}/5</span>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="review-comment-{{ item.productId }}" class="form-label fw-semibold">Yorum</label>
+                <textarea
+                  id="review-comment-{{ item.productId }}"
+                  class="form-control rounded-4"
+                  rows="3"
+                  [(ngModel)]="reviewComment"
+                  placeholder="Urun hakkindaki deneyiminizi yazin"
+                ></textarea>
+              </div>
+
+              <div class="d-flex justify-content-end">
+                <button
+                  type="button"
+                  class="btn btn-primary rounded-pill px-4"
+                  [disabled]="isSubmittingReview"
+                  (click)="submitReview(item.productId)"
+                >
+                  {{ isSubmittingReview ? 'Kaydediliyor...' : 'Kaydet' }}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -45,7 +112,6 @@
         <hr class="my-4 text-light-emphasis">
 
         <div class="d-flex justify-content-end gap-2">
-          <button class="btn btn-sm btn-outline-primary px-3 rounded-pill">Siparis Detayi</button>
           <button class="btn btn-sm btn-primary px-3 rounded-pill" *ngIf="order.status === 'DELIVERED'">Tekrar Satin Al</button>
         </div>
       </div>

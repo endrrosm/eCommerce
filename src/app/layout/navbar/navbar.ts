@@ -1,4 +1,3 @@
-import { WishlistPageComponent } from './../../features/wishlist-page/wishlist-page';
 import { Component, OnInit } from '@angular/core';
 import { CartService } from '../../core/services/cart';
 import { CommonModule } from '@angular/common';
@@ -49,8 +48,12 @@ export class Navbar implements OnInit {
     return this.authService.isCorporateUser(this.currentUser);
   }
 
+  get isAdminUser() {
+    return this.authService.isAdmin(this.currentUser);
+  }
+
   get isShopperUser() {
-    return !this.isCorporateUser;
+    return !this.currentUser || (!this.isCorporateUser && !this.isAdminUser);
   }
 
   logout() {

@@ -12,10 +12,13 @@
           <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#">Products</a>
+          <a class="nav-link" routerLink="/products" routerLinkActive="active">Products</a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#">Campaigns</a>
+        <li class="nav-item" *ngIf="currentUser && !isAdminUser">
+          <a class="nav-link" routerLink="/ai" routerLinkActive="active">AI Assistant</a>
+        </li>
+        <li class="nav-item" *ngIf="isAdminUser">
+          <a class="nav-link" routerLink="/admin" routerLinkActive="active">Admin</a>
         </li>
         <li class="nav-item" *ngIf="isCorporateUser">
           <a class="nav-link" routerLink="/corporate" routerLinkActive="active">Corporate</a>
@@ -67,6 +70,18 @@
               <li *ngIf="isCorporateUser">
                 <a class="dropdown-item py-2" routerLink="/corporate">
                   <i class="bi bi-building me-2"></i>Corporate Center
+                </a>
+              </li>
+
+              <li *ngIf="isAdminUser">
+                <a class="dropdown-item py-2" routerLink="/admin">
+                  <i class="bi bi-shield-lock me-2"></i>Admin Dashboard
+                </a>
+              </li>
+
+              <li *ngIf="currentUser && !isAdminUser">
+                <a class="dropdown-item py-2" routerLink="/ai">
+                  <i class="bi bi-stars me-2"></i>AI Assistant
                 </a>
               </li>
 

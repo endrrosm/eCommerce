@@ -2,8 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { AuthService } from './auth';
-
 export interface AiChatResponse {
   answer: string;
   blocked: boolean;
@@ -31,15 +29,9 @@ export interface AiProductCard {
 export class AiChatService {
   private readonly apiBaseUrl = 'http://localhost:8080/api';
 
-  constructor(
-    private http: HttpClient,
-    private authService: AuthService,
-  ) {}
+  constructor(private http: HttpClient) {}
 
   sendMessage(query: string): Observable<AiChatResponse> {
-    return this.http.post<AiChatResponse>(`${this.apiBaseUrl}/ai/chat`, {
-      query,
-      userId: this.authService.currentUserValue?.id ?? null,
-    });
+    return this.http.post<AiChatResponse>(`${this.apiBaseUrl}/ai/chat`, { query });
   }
 }

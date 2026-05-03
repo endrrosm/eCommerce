@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -147,7 +147,9 @@ export class CheckoutComponent implements OnInit, AfterViewInit {
       this.notificationService.showToast('Payment completed successfully!', 'success');
       this.router.navigate(['/success'], { state: { orderNumber: order.orderNumber } });
     } catch (error) {
-      this.paymentError = 'Checkout could not be completed right now.';
+      this.paymentError = error instanceof HttpErrorResponse
+        ? error.error?.message || error.message || 'Checkout could not be completed right now.'
+        : 'Checkout could not be completed right now.';
       this.notificationService.showToast(this.paymentError, 'danger');
     } finally {
       this.isSubmitting = false;

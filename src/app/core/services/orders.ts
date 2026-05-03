@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
 export interface ApiOrderItem {
+  productId: number;
   productImageUrl: string | null;
   productName: string;
   productSku: string | null;
@@ -15,10 +16,13 @@ export interface ApiOrder {
   createdAt: string;
   grandTotal: number;
   status: string;
+  paymentStatus: string;
+  customerNotice: string | null;
   items: ApiOrderItem[];
 }
 
 export interface OrderItemView {
+  productId: number;
   imageUrl: string;
   name: string;
   subtitle: string;
@@ -31,6 +35,8 @@ export interface OrderView {
   date: Date;
   total: number;
   status: string;
+  paymentStatus: string;
+  customerNotice: string | null;
   items: OrderItemView[];
 }
 
@@ -50,7 +56,10 @@ export class OrdersService {
           date: new Date(order.createdAt),
           total: order.grandTotal,
           status: order.status,
+          paymentStatus: order.paymentStatus,
+          customerNotice: order.customerNotice,
           items: (order.items ?? []).map((item) => ({
+            productId: item.productId,
             imageUrl: item.productImageUrl || 'https://via.placeholder.com/50x50?text=No+Image',
             name: item.productName,
             subtitle: item.productSku ? `SKU: ${item.productSku} - Adet: ${item.quantity}` : `Adet: ${item.quantity}`,

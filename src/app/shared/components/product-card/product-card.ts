@@ -39,4 +39,8 @@ export class ProductCard {
   get isCorporateUser(): boolean {
     return this.authService.isCorporateUser();
   }
+
+  get isRestrictedCommerceUser(): boolean {
+    return this.authService.isCorporateUser() || this.authService.isAdmin();
+  }
 }

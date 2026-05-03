@@ -1,0 +1,13 @@
+.review-product-image img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+}
+
+.review-date {
+  width: fit-content;
+}
+
+.review-comment {
+  line-height: 1.6;
+}
